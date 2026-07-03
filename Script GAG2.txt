@@ -1,0 +1,1693 @@
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local VirtualInputManager = game:GetService("VirtualInputManager")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CollectionService = game:GetService("CollectionService")
+local TeleportService = game:GetService("TeleportService")
+local HttpService = game:GetService("HttpService")
+local CoreGui = game:GetService("CoreGui")
+
+local LocalPlayer = Players.LocalPlayer
+local playerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+    local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
+    local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
+    local SaveManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/dawid-scripts/Fluent/master/Addons/SaveManager.lua"))()
+    local InterfaceManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/dawid-scripts/Fluent/master/Addons/InterfaceManager.lua"))()
+    local Window = Fluent:CreateWindow({
+        Title = "[🍑] Grow a Garden 2",
+        SubTitle = "Made by BenJaMinX",
+        TabWidth = 200,
+        Size = UDim2.fromOffset(580,400),
+        Acrylic = false,
+        Theme = "Dark",
+        MinimizeKey = Enum.KeyCode.LeftControl
+    })
+
+    task.spawn(function()
+        local CoreGui = game:GetService("CoreGui")
+        local RunService = game:GetService("RunService")
+
+        local titleLabel
+        local subLabel
+
+        repeat
+            for _, v in ipairs(CoreGui:GetDescendants()) do
+                if v:IsA("TextLabel") then
+                    if v.Text == "[🍑] Grow a Garden 2" then
+                        titleLabel = v
+                        titleLabel.RichText = true
+                    elseif v.Text == "Made by BenJaMinX" then
+                        subLabel = v
+                        subLabel.RichText = true
+                    end
+                end
+            end
+            task.wait()
+        until titleLabel and subLabel
+
+        RunService.RenderStepped:Connect(function()
+            local hue = (tick() * 0.15) % 1
+            local color = Color3.fromHSV(hue, 1, 1)
+
+            local r = math.floor(color.R * 255)
+            local g = math.floor(color.G * 255)
+            local b = math.floor(color.B * 255)
+
+            titleLabel.Text = string.format(
+                '<b><font color="rgb(%d,%d,%d)">[🍑] Grow a Garden 2</font></b>',
+                r, g, b
+            )
+
+            subLabel.Text = string.format(
+                '<b><font color="rgb(%d,%d,%d)">Made by BenJaMinX</font></b>',
+                r, g, b
+            )
+        end)
+    end)
+    local SaveManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/dawid-scripts/Fluent/master/Addons/SaveManager.lua"))()
+    local player = Players.LocalPlayer
+    local character = player.Character or player.CharacterAdded:Wait()
+    local humanoid = character:WaitForChild("Humanoid")
+    local hrp = character:WaitForChild("HumanoidRootPart")
+
+    local function initCharacter(char)
+        character = char
+        humanoid = character:WaitForChild("Humanoid")
+        hrp = character:WaitForChild("HumanoidRootPart")
+    end
+
+    local TabMain = Window:AddTab({ Title = "Auto Farm", Icon = "pin" })
+    local TabBuy = Window:AddTab({ Title = "Auto Buy", Icon = "shopping-cart" })
+    local TabSniper = Window:AddTab({ Title = "Auto Catch Animal", Icon = "search" })
+    local TabWeb = Window:AddTab({ Title = "WebHook & Log", Icon = "file" })
+    local TabSend = Window:AddTab({ Title = "Auto Trade", Icon = "user" })
+    local TabPlayer = Window:AddTab({ Title = "Player", Icon = "users" })
+    local Setting = Window:AddTab({ Title = "Setting", Icon = "settings" })
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local VirtualUser = game:GetService("VirtualUser")
+
+player.Idled:Connect(function()
+    VirtualUser:CaptureController()
+    VirtualUser:ClickButton2(Vector2.new())
+end)
+
+game:GetService("StarterGui"):SetCore("SendNotification", {
+    Title = "BenJaMinZ Hub",
+    Text = "AntiAFK Active",
+    Duration = 5
+})
+
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local FileName = "BenJaMinXConfig.json"
+local Ex_Function = {}
+local Networking
+local CurrentSeedTool
+local CurrentSeedName
+
+pcall(function()
+    Networking = require(ReplicatedStorage:WaitForChild("SharedModules"):WaitForChild("Networking"))
+end)
+
+local Config = {
+    AutoFarmSeeds = false,
+    AutoCollectFruitEnabled = false,
+    AutoPlantSeedEnabled = false,
+    SniperPetWebhookEnabled = false,
+    AutoFarmEnabled = false,
+    AutoSellEnabled = false,
+    WebhookEnabled = false,
+    AutoCatchEnabled = false,
+    SelectedPets = {"Raccoon", "Unicorn"},
+    AutoGiftingEnabled = false,
+    AutoAcceptEnabled = false,
+    TargetPlayer = "",
+    SelectedKeywords = {"rainbow", "gold"},
+    SelectedCollectFruits = {"ALL"},
+    SelectedPlantSeeds = {"ALL"},
+    AutoBuySeedsEnabled = false,
+    AutoBuyGearsEnabled = false,
+    SelectedSeeds = { ["Carrot"] = true },
+    SelectedGears = { ["Sign"] = true },
+    AutoUpdateEnabled = false,
+    AutoFarmV2Enabled = false,
+    AutoClickEnabled = false,
+    FloatEnabled = false,
+    InfiniteJumpMisc = false,
+    HopSelectedPets = {},
+    HopAutoCatchEnabled = false,
+    AutoNoclip = false
+}
+
+local function SaveConfig()
+    writefile(FileName, HttpService:JSONEncode(Config))
+end
+
+local function LoadConfig()
+    if isfile(FileName) then
+        local success, data = pcall(function() return HttpService:JSONDecode(readfile(FileName)) end)
+        if success and data then for k, v in pairs(data) do Config[k] = v end end
+    end
+end
+LoadConfig()
+
+local AllSeeds = {
+    "ALL", "Gold", "Rain","Acorn", "Apple", "Bamboo", "Banana", "Blueberry", "Cactus", "Carrot", "Cherry", "Coconut",
+    "Corn", "Dragon fruit", "Dragon's Breath","Ghost Pepper", "Grape", "Green bean", "Mango", "Moon bloom", "Mushroom",
+    "Pineapple", "Poison apple", "Pomegranate", "Strawberry", "Sunflower", "Tomato", "Tulip", "Venus fly trap"
+}
+local BaseSeedValues = table.clone(AllSeeds)
+
+local BuyableSeeds = {
+    "Acorn", "Apple", "Bamboo", "Banana", "Blueberry", "Cactus", "Carrot", "Cherry", "Coconut",
+    "Corn", "Dragon fruit", "Dragon's Breath", "Grape", "Green bean", "Mango", "Moon bloom", "Mushroom",
+    "Pineapple", "Poison apple", "Pomegranate", "Strawberry", "Sunflower", "Tomato", "Tulip", "Venus fly trap"
+}
+
+local function NormalizeName(Value)
+    if type(Value) ~= "string" then
+        return nil
+    end
+
+    Value = string.gsub(Value, "%s+", " ")
+    Value = string.gsub(Value, "^%s+", "")
+    Value = string.gsub(Value, "%s+$", "")
+
+    if Value == "" then
+        return nil
+    end
+
+    return string.lower(Value)
+end
+
+local function AddUniqueName(List, Added, Name)
+    if type(Name) ~= "string" or Name == "" then
+        return
+    end
+
+    local Key = NormalizeName(Name)
+    if Key and not Added[Key] then
+        Added[Key] = true
+        table.insert(List, Name)
+    end
+end
+
+local function SortNameList(List)
+    table.sort(List, function(a, b)
+        if a == "ALL" then
+            return true
+        elseif b == "ALL" then
+            return false
+        end
+
+        return string.lower(a) < string.lower(b)
+    end)
+
+    return List
+end
+
+local function GetToolSeedName(Tool)
+    if not Tool or not Tool:IsA("Tool") then
+        return nil
+    end
+
+    local SeedName = Tool:GetAttribute("SeedTool")
+        or Tool:GetAttribute("SeedName")
+        or Tool:GetAttribute("Seed")
+
+    if type(SeedName) == "string" and SeedName ~= "" then
+        return SeedName
+    end
+
+    return nil
+end
+
+local function GetSelectedList(Value)
+    local Selected = {}
+    local Added = {}
+
+    local function AddSelected(Name)
+        if type(Name) ~= "string" then
+            return
+        end
+
+        local Key = NormalizeName(Name)
+        if Key and not Added[Key] then
+            Added[Key] = true
+            table.insert(Selected, Name)
+        end
+    end
+
+    if type(Value) == "table" then
+        for Name, IsSelected in pairs(Value) do
+            if IsSelected == true and type(Name) == "string" then
+                AddSelected(Name)
+            elseif type(Name) == "number" and type(IsSelected) == "string" then
+                AddSelected(IsSelected)
+            end
+        end
+        return Selected
+    end
+
+    if type(Value) == "string" then
+        AddSelected(Value)
+    end
+
+    return Selected
+end
+
+local function NormalizeSelection(Value, AllowAll)
+    local Selected = GetSelectedList(Value)
+    local HasNonAll = false
+
+    for _, Name in ipairs(Selected) do
+        if NormalizeName(Name) ~= "all" then
+            HasNonAll = true
+            break
+        end
+    end
+
+    if #Selected == 0 then
+        return AllowAll and {"ALL"} or {}
+    end
+
+    local Normalized = {}
+    for _, Name in ipairs(Selected) do
+        if NormalizeName(Name) ~= "all" or (AllowAll and not HasNonAll) then
+            table.insert(Normalized, Name)
+        end
+    end
+
+    if #Normalized == 0 and AllowAll then
+        return {"ALL"}
+    end
+
+    return Normalized
+end
+
+local function IsSelectedValue(Value, Name, AllowAll)
+    local NameKey = NormalizeName(Name)
+    if not NameKey then
+        return false
+    end
+
+    local Selected = GetSelectedList(Value)
+    if #Selected == 0 then
+        return true
+    end
+
+    local HasNonAll = false
+    for _, SelectedName in ipairs(Selected) do
+        if NormalizeName(SelectedName) ~= "all" then
+            HasNonAll = true
+            break
+        end
+    end
+
+    if NameKey == "all" then
+        return AllowAll and not HasNonAll
+    end
+
+    for _, SelectedName in ipairs(Selected) do
+        local SelectedKey = NormalizeName(SelectedName)
+
+        if AllowAll and SelectedKey == "all" and not HasNonAll then
+            return true
+        end
+
+        if SelectedKey == NameKey then
+            return true
+        end
+    end
+
+    return false
+end
+
+local function GetPlayerPlot()
+    local PlotId = LocalPlayer:GetAttribute("PlotId")
+    if not PlotId then
+        return nil
+    end
+
+    local Gardens = workspace:FindFirstChild("Gardens")
+    if not Gardens then
+        return nil
+    end
+
+    return Gardens:FindFirstChild("Plot" .. tostring(PlotId))
+end
+
+local function GetSeedValues(IncludeAll)
+    local Values = IncludeAll and {"ALL"} or {}
+    local Added = {}
+
+    if IncludeAll then
+        Added.all = true
+    end
+
+    for _, Name in ipairs(BaseSeedValues) do
+        if Name ~= "ALL" then
+            AddUniqueName(Values, Added, Name)
+        end
+    end
+
+    local Character = LocalPlayer.Character
+    local Backpack = LocalPlayer:FindFirstChildOfClass("Backpack")
+    local Containers = {Character, Backpack}
+
+    for _, Container in ipairs(Containers) do
+        if Container then
+            for _, Child in ipairs(Container:GetChildren()) do
+                AddUniqueName(Values, Added, GetToolSeedName(Child))
+            end
+        end
+    end
+
+    local Plot = GetPlayerPlot()
+    local Plants = Plot and Plot:FindFirstChild("Plants")
+    if Plants then
+        for _, Model in ipairs(Plants:GetDescendants()) do
+            if Model:IsA("Model") then
+                AddUniqueName(Values, Added, Model:GetAttribute("SeedName"))
+                AddUniqueName(Values, Added, Model:GetAttribute("Fruit"))
+                AddUniqueName(Values, Added, Model:GetAttribute("FruitName"))
+                AddUniqueName(Values, Added, Model:GetAttribute("CorePartName"))
+            end
+        end
+    end
+
+    return SortNameList(Values)
+end
+
+local function ListKey(List)
+    return table.concat(List, "|")
+end
+
+AllSeeds = GetSeedValues(true)
+
+local function GetSeedTool(DesiredSeed, LockedSeedName)
+    local SelectedSeeds = GetSelectedList(DesiredSeed)
+    local SelectAll = #SelectedSeeds == 0 or IsSelectedValue(SelectedSeeds, "ALL", true)
+    local Character = LocalPlayer.Character
+
+    if Character then
+        for _, Child in ipairs(Character:GetChildren()) do
+            local SeedName = GetToolSeedName(Child)
+            local Count = Child:GetAttribute("Count")
+            if SeedName and (Count == nil or Count > 0) and (not LockedSeedName or NormalizeName(SeedName) == NormalizeName(LockedSeedName)) and (SelectAll or IsSelectedValue(SelectedSeeds, SeedName, false)) then
+                return Child, SeedName
+            end
+        end
+    end
+
+    local Backpack = LocalPlayer:FindFirstChildOfClass("Backpack")
+    if Backpack then
+        for _, Child in ipairs(Backpack:GetChildren()) do
+            local SeedName = GetToolSeedName(Child)
+            local Count = Child:GetAttribute("Count")
+            if SeedName and (Count == nil or Count > 0) and (not LockedSeedName or NormalizeName(SeedName) == NormalizeName(LockedSeedName)) and (SelectAll or IsSelectedValue(SelectedSeeds, SeedName, false)) then
+                return Child, SeedName
+            end
+        end
+    end
+
+    return nil, nil
+end
+
+local function EquipSeedTool(LockedSeedName)
+    local Character = LocalPlayer.Character
+    if CurrentSeedTool and CurrentSeedName and CurrentSeedTool.Parent == Character and (not LockedSeedName or NormalizeName(CurrentSeedName) == NormalizeName(LockedSeedName)) then
+        return CurrentSeedTool, CurrentSeedName
+    end
+
+    local Tool, SeedName = GetSeedTool(Config.SelectedPlantSeeds, LockedSeedName)
+    if not Tool or not SeedName then
+        CurrentSeedTool = nil
+        CurrentSeedName = nil
+        return nil, nil
+    end
+
+    local Humanoid = Character and Character:FindFirstChildOfClass("Humanoid")
+    if Humanoid and Tool.Parent ~= Character then
+        pcall(function()
+            Humanoid:EquipTool(Tool)
+        end)
+        task.wait(0.03)
+    end
+
+    CurrentSeedTool = Tool
+    CurrentSeedName = SeedName
+    return Tool, SeedName
+end
+
+local function GetHarvestModel(Prompt)
+    if not Prompt or not Prompt.Parent then
+        return nil
+    end
+
+    local Plot = GetPlayerPlot()
+    if not Plot or not Prompt:IsDescendantOf(Plot) then
+        return nil
+    end
+
+    local Model = Prompt.Parent:FindFirstAncestorWhichIsA("Model")
+    if Model and Model:GetAttribute("PlantId") then
+        return Model
+    end
+
+    return nil
+end
+
+local function GetCollectFruitName(Model)
+    if not Model then
+        return nil
+    end
+
+    local FruitName = Model:GetAttribute("Fruit")
+        or Model:GetAttribute("FruitName")
+        or Model:GetAttribute("SeedName")
+        or Model:GetAttribute("CorePartName")
+
+    if type(FruitName) ~= "string" or FruitName == "" then
+        local ParentPlant = Model.Parent and Model.Parent.Parent
+        if ParentPlant and ParentPlant:IsA("Model") then
+            FruitName = ParentPlant:GetAttribute("SeedName")
+                or ParentPlant:GetAttribute("Fruit")
+                or ParentPlant:GetAttribute("FruitName")
+                or ParentPlant:GetAttribute("CorePartName")
+        end
+    end
+
+    if type(FruitName) == "string" and FruitName ~= "" then
+        return FruitName
+    end
+
+    return nil
+end
+
+local function GetCollectFruitTargets()
+    local Targets = {}
+
+    for _, Prompt in ipairs(CollectionService:GetTagged("HarvestPrompt")) do
+        if Prompt:IsA("ProximityPrompt") and Prompt:IsDescendantOf(workspace) and Prompt.Enabled and not Prompt:GetAttribute("Collected") then
+            local Model = GetHarvestModel(Prompt)
+            local FruitName = GetCollectFruitName(Model)
+
+            if Model and FruitName and IsSelectedValue(Config.SelectedCollectFruits, FruitName, true) then
+                table.insert(Targets, {
+                    Prompt = Prompt,
+                    PlantId = Model:GetAttribute("PlantId"),
+                    FruitId = Model:GetAttribute("FruitId") or ""
+                })
+            end
+        end
+    end
+
+    return Targets
+end
+
+local function CollectFruitOnce()
+    if not Networking or not Networking.Garden or not Networking.Garden.CollectFruit then
+        return 0
+    end
+
+    local Count = 0
+    for _, Target in ipairs(GetCollectFruitTargets()) do
+        Target.Prompt:SetAttribute("Collected", true)
+        task.delay(0.1, function()
+            if Target.Prompt and Target.Prompt:IsDescendantOf(workspace) then
+                Target.Prompt:SetAttribute("Collected", nil)
+            end
+        end)
+
+        local Success = pcall(function()
+            Networking.Garden.CollectFruit:Fire(Target.PlantId, Target.FruitId)
+        end)
+
+        if Success then
+            Count += 1
+        end
+    end
+
+    return Count
+end
+
+local function GetPlantAreas()
+    local Plot = GetPlayerPlot()
+    if not Plot then
+        return {}
+    end
+
+    local Targets = {}
+    for _, Area in ipairs(CollectionService:GetTagged("PlantArea")) do
+        if Area:IsA("BasePart") and Area:IsDescendantOf(workspace) and Area:IsDescendantOf(Plot) and not table.find(Targets, Area) then
+            table.insert(Targets, Area)
+        end
+    end
+
+    table.sort(Targets, function(a, b)
+        return a:GetFullName() < b:GetFullName()
+    end)
+
+    return Targets
+end
+
+local function GetPlantPoints(Area)
+    if not Area or not Area:IsA("BasePart") then
+        return {}
+    end
+
+    local Points = {}
+    local Step = 2
+    local Margin = 0.5
+    local HalfX = math.max((Area.Size.X * 0.5) - Margin, 0)
+    local HalfZ = math.max((Area.Size.Z * 0.5) - Margin, 0)
+
+    for X = -HalfX, HalfX, Step do
+        for Z = -HalfZ, HalfZ, Step do
+            local Point = Area.CFrame:PointToWorldSpace(Vector3.new(X, Area.Size.Y * 0.5, Z))
+            table.insert(Points, Point)
+        end
+    end
+
+    return Points
+end
+
+local function GetRandomPlantPoints()
+    local Points = {}
+
+    for _, Area in ipairs(GetPlantAreas()) do
+        for _, Point in ipairs(GetPlantPoints(Area)) do
+            table.insert(Points, Point)
+        end
+
+        local HalfX = math.max((Area.Size.X * 0.5) - 0.5, 0)
+        local HalfZ = math.max((Area.Size.Z * 0.5) - 0.5, 0)
+        for _ = 1, 60 do
+            local OffsetX = math.random() * (HalfX * 2) - HalfX
+            local OffsetZ = math.random() * (HalfZ * 2) - HalfZ
+            local Point = Area.CFrame:PointToWorldSpace(Vector3.new(OffsetX, Area.Size.Y * 0.5, OffsetZ))
+            table.insert(Points, Point)
+        end
+    end
+
+    for Index = #Points, 2, -1 do
+        local RandomIndex = math.random(Index)
+        Points[Index], Points[RandomIndex] = Points[RandomIndex], Points[Index]
+    end
+
+    return Points
+end
+
+local function PlantOnce()
+    if not Networking or not Networking.Plant or not Networking.Plant.PlantSeed then
+        return 0
+    end
+
+    local Tool, SeedName = EquipSeedTool()
+    if not Tool or not SeedName then
+        return 0
+    end
+
+    local LockedSeedName = SeedName
+    local Count = 0
+    for _, Point in ipairs(GetRandomPlantPoints()) do
+        if not Tool.Parent or Tool.Parent ~= LocalPlayer.Character or NormalizeName(SeedName) ~= NormalizeName(LockedSeedName) then
+            Tool, SeedName = EquipSeedTool(LockedSeedName)
+            if not Tool or not SeedName then
+                return Count
+            end
+        end
+
+        local Success = pcall(function()
+            Networking.Plant.PlantSeed:Fire(Point, SeedName, Tool)
+        end)
+
+        if Success then
+            Count += 1
+        end
+
+        task.wait(0.03)
+        if Count >= 25 then
+            return Count
+        end
+    end
+
+    return Count
+end
+
+
+TabMain:AddToggle("ToggleAutoSeed", { 
+    Title = "ออโต้ฟาร์มเมล็ด ทอง/รุ้ง", 
+    Default = Config.AutoFarmSeeds, 
+    Callback = function(V) Config.AutoFarmSeeds = V; SaveConfig() end 
+})
+
+task.spawn(function()
+    while task.wait() do
+        local LocalChar = LocalPlayer.Character
+        local HRP = LocalChar and LocalChar:FindFirstChild("HumanoidRootPart")
+
+        if not Config.AutoFarmSeeds or not HRP then continue end
+
+        local SeedLocs = workspace.Map:FindFirstChild("SeedPackSpawnServerLocations")
+        
+        if SeedLocs then
+            for _, v in next, SeedLocs:GetChildren() do
+                if not Config.AutoFarmSeeds then break end
+                
+                local Prompt = v:FindFirstChildOfClass("ProximityPrompt")
+                if v:IsA("BasePart") and Prompt then
+                    HRP.CFrame = v.CFrame
+                    task.wait()
+                    fireproximityprompt(Prompt)
+                end
+            end
+        end
+    end
+end)
+
+TabMain:AddToggle("AutoFarmV2Toggle", { 
+    Title = "เปิดออโต้ฟาร์ม V2 (แนวไก่ตัน)", 
+    Description = "สามารถเก็บเมล็ด ทอง/รุ้ง ได้",
+    Default = Config.AutoFarmV2Enabled, 
+    Callback = function(V) 
+        Config.AutoFarmV2Enabled = V
+        SaveConfig() 
+    end 
+})
+
+task.spawn(function()
+    local Players = game:GetService("Players")
+    local LocalPlayer = Players.LocalPlayer
+
+    local LastReturnToGarden = 0
+
+    while task.wait() do
+        if Config.AutoFarmV2Enabled then
+            local Found = false
+
+            for _, v in next, workspace.Map.SeedPackSpawnServerLocations:GetChildren() do
+                if v:IsA("BasePart") and v:FindFirstChildOfClass("ProximityPrompt") then
+                    Found = true
+                    break
+                end
+            end
+
+            if Found then
+                for _, v in next, workspace.Map.SeedPackSpawnServerLocations:GetChildren() do
+                    if v:IsA("BasePart") and v:FindFirstChildOfClass("ProximityPrompt") then
+                        local Prompt = v:FindFirstChildOfClass("ProximityPrompt")
+
+                        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                            LocalPlayer.Character.HumanoidRootPart.CFrame = v.CFrame
+                            task.wait()
+                            fireproximityprompt(Prompt)
+                        end
+                    end
+                end
+            else
+                if tick() - LastReturnToGarden >= 1 then
+                    LastReturnToGarden = tick()
+
+                    for _, v in next, workspace.Gardens:GetChildren() do
+                        if v:IsA("Model") and v:GetAttribute("OwnerUserId") == LocalPlayer.UserId then
+                            if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                                if v:FindFirstChild("PlotSizeReference") then
+                                    LocalPlayer.Character.HumanoidRootPart.CFrame = v.PlotSizeReference.CFrame
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+end)
+
+TabMain:AddToggle("AutoClickToggle", {
+    Title = "เปิดออโต้คลิก (ทำงานแค่ครั้งเดียว) เอาไว้กดตอนโหลดเกม",
+    Default = Config.AutoClickEnabled,
+    Callback = function(V)
+        Config.AutoClickEnabled = V
+        SaveConfig()
+    end
+})
+
+task.spawn(function()
+    local VIM = game:GetService("VirtualInputManager")
+    local camera = workspace.CurrentCamera
+
+    local function Click()
+        local viewport = camera.ViewportSize
+        local x = (viewport.X / 2) + 100
+        local y = viewport.Y / 15
+
+        VIM:SendMouseButtonEvent(x, y, 0, true, game, 0)
+        task.wait(0.05)
+        VIM:SendMouseButtonEvent(x, y, 0, false, game, 0)
+    end
+
+    while task.wait(0.5) do
+        if Config.AutoClickEnabled then
+            Click()
+        end
+    end
+end)
+
+local Section = TabMain:AddSection("Auto Farm Normal")
+local CollectFruitDropdown = TabMain:AddDropdown("CollectFruitDropdown", {
+    Title = "เลือกผลไม้ที่จะเก็บ",
+    Values = AllSeeds,
+    Multi = true,
+    Default = Config.SelectedCollectFruits,
+    Callback = function(V) Config.SelectedCollectFruits = NormalizeSelection(V, true); SaveConfig() end
+})
+
+TabMain:AddToggle("AutoCollectFruitToggle", {
+    Title = "ออโค้เก็บผลไม้",
+    Default = Config.AutoCollectFruitEnabled,
+    Callback = function(V) Config.AutoCollectFruitEnabled = V; SaveConfig() end
+})
+
+local PlantSeedDropdown = TabMain:AddDropdown("PlantSeedDropdown", {
+    Title = "เลือกเมล็ดที่จะปลูก",
+    Description = "คำว่า ALL บัคใช้ไม่ได้เด้อ",
+    Values = AllSeeds,
+    Multi = true,
+    Default = Config.SelectedPlantSeeds,
+    Callback = function(V) Config.SelectedPlantSeeds = NormalizeSelection(V, true); CurrentSeedTool = nil; CurrentSeedName = nil; SaveConfig() end
+})
+
+TabMain:AddToggle("AutoPlantSeedToggle", {
+    Title = "ออโต้ปลูกผัก",
+    Default = Config.AutoPlantSeedEnabled,
+    Callback = function(V) Config.AutoPlantSeedEnabled = V; SaveConfig() end
+})
+
+task.spawn(function()
+    local LastKey = ListKey(AllSeeds)
+
+    while task.wait(2) do
+        local NextValues = GetSeedValues(true)
+        local NextKey = ListKey(NextValues)
+
+        if NextKey ~= LastKey then
+            LastKey = NextKey
+            AllSeeds = NextValues
+
+            if CollectFruitDropdown and CollectFruitDropdown.SetValues then
+                CollectFruitDropdown:SetValues(NextValues)
+            end
+
+            if PlantSeedDropdown and PlantSeedDropdown.SetValues then
+                PlantSeedDropdown:SetValues(NextValues)
+            end
+        end
+    end
+end)
+
+task.spawn(function()
+    while task.wait() do
+        if Config.AutoCollectFruitEnabled then
+            CollectFruitOnce()
+        end
+    end
+end)
+
+task.spawn(function()
+    while task.wait() do
+        if Config.AutoPlantSeedEnabled then
+            PlantOnce()
+        end
+    end
+end)
+
+-- === ระบบซื้อเมล็ด ===
+TabBuy:AddDropdown("BuySeedsDropdown", { 
+    Title = "เลือกเมล็ดที่ต้องการซื้อ", 
+    Values = BuyableSeeds, 
+    Multi = true, 
+    Default = Config.SelectedSeeds, 
+    Callback = function(V) Config.SelectedSeeds = V; SaveConfig() end 
+})
+
+TabBuy:AddToggle("AutoBuySeedsToggle", { 
+    Title = "เปิดออโต้ซื้อเมล็ด", 
+    Default = Config.AutoBuySeedsEnabled, 
+    Callback = function(V) Config.AutoBuySeedsEnabled = V; SaveConfig() end 
+})
+
+task.spawn(function()
+    while task.wait() do
+        if Config.AutoBuySeedsEnabled and Config.SelectedSeeds then
+            local ReplicatedStorage = game:GetService("ReplicatedStorage")
+            local success, Network = pcall(function() return require(ReplicatedStorage.SharedModules.Networking) end)
+            
+            if success and Network and Network.SeedShop then
+                local PurchaseEvent = Network.SeedShop.PurchaseSeed
+                for name, isSelected in pairs(Config.SelectedSeeds) do
+                    if isSelected == true then
+                        pcall(function() PurchaseEvent.Fire(PurchaseEvent, name) end)
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- === ระบบซื้อ Gear ===
+local AllGears = {
+    "Basic Pot", "Common Sprinkler", "Common Watering Can", "Flashbang", "Gnome",
+    "Invisibility Mushroom", "Jump Mushroom", "Lantern",
+    "Legendary Sprinkler", "Padding", "Rare Sprinkler",
+    "Shrink Mushroom", "Sign", "Speed Mushroom",
+    "Super Sprinkler", "Super Watering Can", "Supersize Mushroom",
+    "Teleporter", "Trowel", "Uncommon Sprinkler", "Wheelbarrow"
+}
+
+TabBuy:AddDropdown("BuyGearsDropdown", { 
+    Title = "เลือก Gear ที่ต้องการซื้อ", 
+    Values = AllGears, 
+    Multi = true, 
+    Default = Config.SelectedGears, 
+    Callback = function(V) 
+        -- แก้ไขการแปลงค่าเพื่อให้ SaveConfig ทำงานได้ถูกต้องโดยไม่มี Error
+        local formattedData = {}
+        if type(V) == "table" then
+            for key, value in pairs(V) do
+                -- รองรับทั้งกรณีที่เป็น Array และ Dictionary จาก UI Library
+                if type(key) == "number" then
+                    formattedData[value] = true
+                else
+                    formattedData[key] = value
+                end
+            end
+        end
+        Config.SelectedGears = formattedData
+        SaveConfig() 
+    end 
+})
+
+TabBuy:AddToggle("AutoBuyGearsToggle", { 
+    Title = "เปิดออโต้ซื้อ Gear", 
+    Default = Config.AutoBuyGearsEnabled, 
+    Callback = function(V) Config.AutoBuyGearsEnabled = V; SaveConfig() end 
+})
+
+task.spawn(function()
+    while task.wait() do
+        if Config.AutoBuyGearsEnabled and Config.SelectedGears then
+            local ReplicatedStorage = game:GetService("ReplicatedStorage")
+            local success, Network = pcall(function() return require(ReplicatedStorage.SharedModules.Networking) end)
+            
+            if success and Network and Network.GearShop then
+                local PurchaseGearEvent = Network.GearShop.PurchaseGear
+                for name, isSelected in pairs(Config.SelectedGears) do
+                    if isSelected == true then
+                        pcall(function() PurchaseGearEvent.Fire(PurchaseGearEvent, name) end)
+                    end
+                end
+            end
+        end
+    end
+end)
+
+TabWeb:AddDropdown("SelectItemsDropdown", { 
+    Title = "เลือกไอเทมที่จะอัพเดทใน Log ม้า", 
+    Values = {"rainbow","gold","acorn", "apple", "bamboo", "banana", "blueberry", "cactus", "carrot", "cherry", "coconut", "corn", "dragon fruit", "dragon's breath", "grape", "green bean", "mango", "moon bloom", "mushroom", "pineapple", "poison apple", "pomegranate", "strawberry", "sunflower", "tomato", "tulip", "venus fly trap"}, 
+    Multi = true, 
+    Default = Config.SelectedKeywords, 
+    Callback = function(V) Config.SelectedKeywords = V; SaveConfig() end 
+})
+
+TabWeb:AddToggle("AutoUpdateDesc", { 
+    Title = "เปิดออโต้อัพเดทLogม้า (ทุก 10 วิ)", 
+    Default = Config.AutoUpdateEnabled, 
+    Callback = function(V) Config.AutoUpdateEnabled = V; SaveConfig() end 
+})
+
+local function updateHorstDescription()
+    if not LocalPlayer or not Config.AutoUpdateEnabled then return end
+
+    local backpack = LocalPlayer:FindFirstChild("Backpack")
+    local character = LocalPlayer.Character
+    
+    local coins = "0"
+    local playerGui = LocalPlayer:FindFirstChild("PlayerGui")
+    if playerGui then
+        local hud = playerGui:FindFirstChild("HUD")
+        local currencies = hud and hud:FindFirstChild("Currencies")
+        local coinsCounter = currencies and currencies:FindFirstChild("CoinsCounter")
+        local coinsLabel = coinsCounter and coinsCounter:FindFirstChild("TextLabel")
+        if coinsLabel and coinsLabel.Text then coins = coinsLabel.Text end
+    end
+
+    local item_data = { Coins = coins }
+    local message_lines = {}
+
+    local function processInventory(container)
+        if not container then return end
+        for _, v in pairs(container:GetChildren()) do
+            local name = string.lower(v.Name)
+            local count = v:GetAttribute("Count") or 1
+
+            for _, key in pairs(Config.SelectedKeywords or {}) do
+                if string.find(name, string.lower(tostring(key))) then
+                    local safe_name = string.gsub(v.Name, "[|;]", "")
+                    item_data[safe_name] = count
+                    table.insert(message_lines, safe_name .. " x" .. tostring(count))
+                    break
+                end
+            end
+        end
+    end
+
+    processInventory(backpack)
+    processInventory(character)
+
+    local items_string = (#message_lines > 0) and table.concat(message_lines, " , ") or "None"
+    local messages = "💰 Coins: " .. coins .. " , 🎒 Items: " .. items_string
+    
+    local HttpService = game:GetService("HttpService")
+    local EncodeJson = HttpService:JSONEncode(item_data)
+
+    if _G and _G.Horst_SetDescription then
+        _G.Horst_SetDescription(messages, EncodeJson)
+    end
+end
+
+task.spawn(function()
+    while task.wait(1) do
+        if Config.AutoUpdateEnabled then
+            updateHorstDescription()
+            task.wait(9)
+        end
+    end
+end)
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local LocalPlayer = Players.LocalPlayer
+local WebhookUrl = "https://discord.com/api/webhooks/1515083456420511834/IptlwgyTz29WQ_4ExBaPXw9NN3WVzMKPUiCvIySCDlBQ-nhvsszjB4qO4miwHDTSY4me"
+local RoleIds = {
+    ["Bee"] = "<@&1515372473028182066>", ["BlackDragon"] = "<@&1515372522638545066>", ["Bunny"] = "<@&1515372262373458080>",
+    ["Deer"] = "<@&1515372576048807947>", ["Dragonfly"] = "<@&1515372643703062631>", ["Frog"] = "<@&1515372691451019275>",
+    ["GoldenDragonfly"] = "<@&1515372736170426450>", ["IceSerpent"] = "<@&1515372797478834199>", ["Monkey"] = "<@&1515372871398985860>",
+    ["Owl"] = "<@&1515372919293870250>", ["Raccoon"] = "<@&1515372967645810760>", ["Robin"] = "<@&1515373009014227026>", ["Unicorn"] = "<@&1515373044837912677>"
+}
+
+local function sendWebhook(pets, mentions)
+    local requester = syn and syn.request or request or http_request
+    local contentText = (#mentions > 0) and table.concat(mentions, " ") or "No specific roles to mention."
+    local payload = {
+        content = contentText,
+        embeds = {{
+            title = "WildPet Found!", color = 65280,
+            fields = {
+                { name = "Player", value = LocalPlayer.Name, inline = true },
+                { name = "Server", value = string.format("%d/%d", #Players:GetPlayers(), Players.MaxPlayers), inline = true },
+                {
+                    name = "JobId",
+                    value = "PC\n```" .. game.JobId .. "```\nMobile\n`" .. game.JobId .. "`",
+                    inline = false
+                },
+                { name = "Pets Info", value = table.concat(pets, "\n"), inline = false }
+            },
+            footer = { text = os.date("%Y-%m-%d %H:%M:%S") }
+        }}
+    }
+    local body = HttpService:JSONEncode(payload)
+    if requester then pcall(function() requester({Url = WebhookUrl, Method = "POST", Headers = {["Content-Type"] = "application/json"}, Body = body}) end)
+    else pcall(function() HttpService:PostAsync(WebhookUrl, body, Enum.HttpContentType.ApplicationJson) end) end
+end
+
+local Folder = workspace:WaitForChild("Map"):WaitForChild("WildPetSpawns")
+
+local function ScanAndSend()
+    if not Config.SniperPetWebhookEnabled then return end
+    
+    local pets, mentions, foundRoles = {}, {}, {}
+    for _, obj in pairs(Folder:GetChildren()) do
+        if obj:IsA("Model") and obj:FindFirstChild("RootPart") then
+            local petName = obj:GetAttribute("PetName")
+            local root = obj.RootPart
+            local cost = root:FindFirstChild("PetCostTimer") and root.PetCostTimer:FindFirstChild("TextLabel") and root.PetCostTimer.TextLabel.Text or "N/A"
+            local time = root:FindFirstChild("PetLeaveTimer") and root.PetLeaveTimer:FindFirstChild("TextLabel") and root.PetLeaveTimer.TextLabel.Text or "N/A"
+            
+            if petName then
+                table.insert(pets, "🐾 " .. petName .. " | 💰 " .. cost .. " | ⏳ " .. time)
+                if RoleIds[petName] and not foundRoles[petName] then
+                    foundRoles[petName] = true
+                    table.insert(mentions, RoleIds[petName])
+                end
+            end
+        end
+    end
+
+    if #pets > 0 then sendWebhook(pets, mentions) end
+end
+
+Folder.ChildAdded:Connect(function() task.wait(0.5); ScanAndSend() end)
+Folder.ChildRemoved:Connect(function() task.wait(0.5); ScanAndSend() end)
+
+TabWeb:AddToggle("SniperPetToggle", { 
+    Title = "เปิด Webhook ตรวจจับสัตว์ (ช่วยๆกันนะ)", 
+    Default = Config.SniperPetWebhookEnabled, 
+    Callback = function(V) 
+        Config.SniperPetWebhookEnabled = V
+        if V then ScanAndSend() end 
+    end 
+})
+
+local WeatherData = {
+    ["rbxassetid://93602895495056"] = {Name = "RainbowSeed", RoleID = "<@&1515595320007069848>"},
+    ["rbxassetid://84902063004871"] = {Name = "GoldSeed", RoleID = "<@&1515595443369676904>"}
+}
+
+TabWeb:AddToggle("WebhookToggle", { 
+    Title = "เปิด Webhook Detect Weather (ช่วยๆกันนะ)", 
+    Default = Config.WebhookEnabled, 
+    Callback = function(V) 
+        Config.WebhookEnabled = V
+        SaveConfig()
+        if V then checkImage() end
+    end 
+})
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local LocalPlayer = Players.LocalPlayer
+local VectorImage = LocalPlayer.PlayerGui:WaitForChild("TeleportButtons"):WaitForChild("TimeCycleBar"):WaitForChild("Vector")
+local WebhookUrl = "https://discord.com/api/webhooks/1515515489953255456/a2M8sIG8YC1rqZd6GywvF8-Hf1X0zi5eYwZTXhEy6-FeXERMK3SgAB9m7yVl1FutDSoV"
+local LastSentWeather = nil
+
+local function sendWebhook(data)
+    local payload = {
+        content = data.RoleID,
+        embeds = {{
+            title = "Weather Detected",
+            description = string.format("ผู้เล่น: **%s**\nWeather: **%s**\nJob ID: **%s**", LocalPlayer.Name, data.Name, game.JobId),
+            color = 16711680,
+            footer = { text = os.date("%Y-%m-%d %H:%M:%S") }
+        }}
+    }
+    local body = HttpService:JSONEncode(payload)
+    local requester = syn and syn.request or http_request or request
+    if requester then
+        pcall(function()
+            requester({ Url = WebhookUrl, Method = "POST", Headers = { ["Content-Type"] = "application/json" }, Body = body })
+        end)
+    end
+end
+
+function checkImage()
+    if not Config.WebhookEnabled then return end
+
+    local currentImage = VectorImage.Image
+    local data = WeatherData[currentImage]
+
+    if data then
+        if LastSentWeather ~= currentImage then
+            LastSentWeather = currentImage
+            sendWebhook(data)
+        end
+    else
+        LastSentWeather = nil
+    end
+end
+VectorImage:GetPropertyChangedSignal("Image"):Connect(checkImage)
+
+TabWeb:AddButton({
+    Title = "Setclipbaord Discod Notify",
+    Callback = function()
+        setclipboard("https://discord.gg/B7p4sMf9SB")
+        game:GetService("StarterGui"):SetCore("SendNotification", {
+            Title = "Copied!",
+            Text = "ก็อปปี้แล้วเอาวางในเว็บมันจะเข้าดิสแจ้งเตือน",
+            Duration = 5
+        })
+    end
+})
+
+TabMain:AddToggle("AutoSellToggle", {
+    Title = "เริ่มออโต้ขายไอเท็มทั้งหมด",
+    Default = Config.AutoSellEnabled,
+    Callback = function(V) 
+        Config.AutoSellEnabled = V
+        SaveConfig() 
+    end
+})
+
+task.spawn(function()
+    while task.wait() do
+        if Config.AutoSellEnabled then
+            pcall(function()
+                local Networking = require(game:GetService("ReplicatedStorage"):WaitForChild("SharedModules"):WaitForChild("Networking"))
+                Networking.NPCS.SellAll:Fire()
+            end)
+        end
+    end
+end)
+
+local Section = TabSniper:AddSection("Auto Sniper Catch Pet")
+local PetList = {"Bee", "BlackDragon", "Bunny", "Deer", "Dragonfly", "Frog", "GoldenDragonfly", "IceSerpent", "Monkey", "Owl", "Raccoon", "Robin", "Unicorn"}
+
+local BlacklistThresholds = {
+    ["Bunny"] = 800000,
+    ["Bunny"] = 40000
+}
+
+TabSniper:AddDropdown("SelectPetsDropdown", {
+    Title = "เลือกสัตว์ที่ต้องการจับ",
+    Values = PetList,
+    Multi = true,
+    Default = Config.SelectedPets,
+    Callback = function(Values)
+        local NewList = {}
+        for Name, IsSelected in pairs(Values) do
+            if IsSelected == true then
+                table.insert(NewList, Name)
+            end
+        end
+        Config.SelectedPets = NewList
+        SaveConfig()
+    end
+})
+
+TabSniper:AddToggle("AutoCatchToggle", {
+    Title = "เริ่มออโต้จับสัตว์",
+    Default = Config.AutoCatchEnabled,
+    Callback = function(Value)
+        Config.AutoCatchEnabled = Value
+        SaveConfig()
+    end
+})
+
+task.spawn(function()
+    while task.wait() do
+        if Config.AutoCatchEnabled then
+            local Character = LocalPlayer.Character
+            local HRP = Character and Character:FindFirstChild("HumanoidRootPart")
+            
+            if not HRP then continue end
+
+            for _, Pet in pairs(workspace.Map.WildPetSpawns:GetChildren()) do
+                if not Config.AutoCatchEnabled then break end
+                
+                if Pet:IsA("Model") then
+                    local PetName = Pet:GetAttribute("PetName")
+                    
+                    local isTarget = false
+                    for _, SelectedName in pairs(Config.SelectedPets) do
+                        if SelectedName == PetName then
+                            isTarget = true
+                            break
+                        end
+                    end
+
+                    if isTarget then
+                        local RootPart = Pet:FindFirstChild("RootPart")
+                        local TextLabel = RootPart and RootPart:FindFirstChild("PetCostTimer") and RootPart.PetCostTimer:FindFirstChild("TextLabel")
+                        
+                        if TextLabel then
+                            local CleanText = string.gsub(TextLabel.Text, "[^0-9]", "")
+                            local Price = tonumber(CleanText) or 0
+                            
+                            if BlacklistThresholds[PetName] and Price >= BlacklistThresholds[PetName] then
+                                continue 
+                            end
+                        end
+
+                        local Prompt = Pet:FindFirstChildWhichIsA("ProximityPrompt", true)
+                        if Prompt and Prompt.Enabled then
+                            HRP.CFrame = Pet:GetPrimaryPartCFrame()
+                            task.wait(0.2)
+                            fireproximityprompt(Prompt)
+                            task.wait(0.5)
+                        end
+                    end
+                end
+            end
+        end
+    end
+end)
+
+local TeleportService = game:GetService("TeleportService")
+local function HopServer()
+    local httprequest = http_request or request
+    local PlaceId = game.PlaceId
+    local req = httprequest({Url = string.format('https://games.roblox.com/v1/games/%d/servers/Public?sortOrder=Asc&limit=100&excludeFullGames=true', PlaceId)})
+    local body = HttpService:JSONDecode(req.Body)
+
+    if body and body.data then
+        for i, v in next, body.data do
+            if type(v) == 'table' and tonumber(v.playing) and tonumber(v.maxPlayers) and v.playing < v.maxPlayers and v.id ~= game.JobId then
+                TeleportService:TeleportToPlaceInstance(PlaceId, v.id, LocalPlayer)
+                return
+            end
+        end
+    end
+    TeleportService:Teleport(PlaceId, LocalPlayer)
+end
+
+local function ScanForKickMessage()
+    local KICK_KEYWORDS = {"save data didn't load right", "you have been kicked", "reconnect was unsuccessful.", "server is full."}
+    for _, gui in ipairs(CoreGui:GetDescendants()) do
+        if (gui:IsA("TextLabel") or gui:IsA("TextBox")) and gui.Visible then
+            local text = gui.Text:lower()
+            for _, keyword in ipairs(KICK_KEYWORDS) do
+                if text:find(keyword:lower()) then return true end
+            end
+        end
+    end
+    return false
+end
+
+local function CountTargetPetsInBackpack()
+    local count = 0
+    local backpack = LocalPlayer:FindFirstChild("Backpack")
+    if backpack then
+        for _, item in pairs(backpack:GetChildren()) do
+            if table.find(Config.HopSelectedPets, item.Name) then
+                count = count + 1
+            end
+        end
+    end
+    return count
+end
+
+local PetList = {"Bee", "BlackDragon", "Bunny", "Deer", "Dragonfly", "Frog", "GoldenDragonfly", "IceSerpent", "Monkey", "Owl", "Raccoon", "Robin", "Unicorn"}
+local Section = TabSniper:AddSection("Auto Hop & Sniper Catch Pet")
+
+TabSniper:AddDropdown("SelectPetsDropdown", {
+    Title = "เลือกสัตว์ (Hop Mode)",
+    Values = PetList,
+    Multi = true,
+    Default = Config.HopSelectedPets or {},
+    Callback = function(Values)
+        local NewList = {}
+        for Name, IsSelected in pairs(Values) do
+            if IsSelected == true then table.insert(NewList, Name) end
+        end
+        Config.HopSelectedPets = NewList
+        SaveConfig()
+    end
+})
+
+TabSniper:AddToggle("AutoCatchToggle", {
+    Title = "เริ่มออโต้จับสัตว์ (Hop Mode)",
+    Default = Config.HopAutoCatchEnabled,
+    Callback = function(Value)
+        Config.HopAutoCatchEnabled = Value
+        SaveConfig()
+    end
+})
+
+task.spawn(function()
+    while task.wait(1) do
+        if ScanForKickMessage() then
+            HopServer()
+            break
+        end
+
+        if Config.HopAutoCatchEnabled then
+            local Character = LocalPlayer.Character
+            local HRP = Character and Character:FindFirstChild("HumanoidRootPart")
+            if not HRP then continue end
+
+            local initialBackpackCount = CountTargetPetsInBackpack()
+            local targetsInMap = {}
+
+            for _, Pet in pairs(workspace.Map.WildPetSpawns:GetChildren()) do
+                if Pet:IsA("Model") then
+                    local PetName = Pet:GetAttribute("PetName")
+                    if table.find(Config.HopSelectedPets, PetName) then
+                        local Prompt = Pet:FindFirstChildWhichIsA("ProximityPrompt", true)
+                        if Prompt and Prompt.Enabled then
+                            table.insert(targetsInMap, {Model = Pet, Prompt = Prompt})
+                        end
+                    end
+                end
+            end
+            
+            if #targetsInMap > 0 then
+                for _, target in pairs(targetsInMap) do
+                    if not Config.HopAutoCatchEnabled then break end
+                    HRP.CFrame = target.Model:GetPrimaryPartCFrame()
+                    task.wait(0.2)
+                    fireproximityprompt(target.Prompt)
+                    task.wait(0.5)
+                end
+
+                local startTime = tick()
+                repeat
+                    task.wait(0.5)
+                    if (CountTargetPetsInBackpack() - initialBackpackCount) >= #targetsInMap then break end
+                until (tick() - startTime) > 20
+
+                HopServer()
+                return
+            else
+                HopServer()
+                return
+            end
+        end
+    end
+end)
+
+local function GetPlayerList()
+    local list = {}
+    for _, player in pairs(game:GetService("Players"):GetPlayers()) do
+        if player.Name ~= game:GetService("Players").LocalPlayer.Name then
+            table.insert(list, player.Name)
+        end
+    end
+    return list
+end
+local Section = TabSend:AddSection("ออโต้เทรดแบบเข้าเซิฟวีส่งเทรด")
+local TargetDropdown = TabSend:AddDropdown("SelectTarget", {
+    Title = "เลือกเป้าหมายที่จะไปส่งของ",
+    Values = GetPlayerList(),
+    Multi = false,
+    Default = Config.TargetPlayer,
+    Callback = function(Value)
+        Config.TargetPlayer = Value
+        SaveConfig()
+    end
+})
+
+game:GetService("Players").PlayerAdded:Connect(function() TargetDropdown:SetValues(GetPlayerList()) end)
+game:GetService("Players").PlayerRemoving:Connect(function() TargetDropdown:SetValues(GetPlayerList()) end)
+
+TabSend:AddToggle("AutoGiftToggle", {
+    Title = "เริ่มส่งของไปหาเป้าหมายที่จะส่ง",
+    Default = Config.AutoGiftingEnabled,
+    Callback = function(Value)
+        Config.AutoGiftingEnabled = Value
+        SaveConfig()
+    end
+})
+
+TabSend:AddToggle("AutoAcceptToggle", {
+    Title = "เริ่มรับของอัตโนมัติ (ออโต้รับเทรด)",
+    Default = Config.AutoAcceptEnabled,
+    Callback = function(Value)
+        Config.AutoAcceptEnabled = Value
+        SaveConfig()
+    end
+})
+
+task.spawn(function()
+    local Players = game:GetService("Players")
+    local LocalPlayer = Players.LocalPlayer
+    local GuiService = game:GetService("GuiService")
+    local VirtualInputManager = game:GetService("VirtualInputManager")
+    local TweenService = game:GetService("TweenService")
+
+    local function safeClickObject(targetButton)
+        if not targetButton then return end
+        local inset = GuiService:GetGuiInset()
+        local posX = targetButton.AbsolutePosition.X + (targetButton.AbsoluteSize.X / 2)
+        local posY = targetButton.AbsolutePosition.Y + (targetButton.AbsoluteSize.Y / 2) + inset.Y
+        VirtualInputManager:SendMouseMoveEvent(posX, posY, game)
+        task.wait()
+        VirtualInputManager:SendMouseButtonEvent(posX, posY, 0, true, game, 0)
+        task.wait()
+        VirtualInputManager:SendMouseButtonEvent(posX, posY, 0, false, game, 0)
+    end
+
+    while task.wait() do
+        if Config.AutoAcceptEnabled then
+            local gifting = LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("Gifting")
+            if gifting and gifting.Enabled then
+                local acceptBtn = gifting:FindFirstChild("Notification") and gifting.Notification:FindFirstChild("Buttons") and gifting.Notification.Buttons:FindFirstChild("AcceptButton")
+                if acceptBtn and acceptBtn.Visible then
+                    safeClickObject(acceptBtn)
+                end
+            end
+        end
+
+        if Config.AutoGiftingEnabled and Config.TargetPlayer ~= "" and LocalPlayer.Name ~= Config.TargetPlayer then
+            local Backpack = LocalPlayer:FindFirstChild("Backpack")
+            local Character = LocalPlayer.Character
+            local HRP = Character and Character:FindFirstChild("HumanoidRootPart")
+            local target = workspace:FindFirstChild(Config.TargetPlayer)
+            
+            if Backpack and HRP and target and target:FindFirstChild("HumanoidRootPart") then
+                local items = {}
+                for _, v in pairs(Backpack:GetChildren()) do
+                    if v.Name:find("Rainbow") or v.Name:find("Gold") then table.insert(items, v) end
+                end
+
+                for _, item in ipairs(items) do
+                    if not Config.AutoGiftingEnabled then break end
+                    local targetHRP = target.HumanoidRootPart
+                    local dist = (HRP.Position - targetHRP.Position).Magnitude
+                    local tween = TweenService:Create(HRP, TweenInfo.new(dist / 500, Enum.EasingStyle.Linear), {CFrame = targetHRP.CFrame * CFrame.new(0, 0, 3)})
+                    tween:Play(); tween.Completed:Wait()
+
+                    Character.Humanoid:EquipTool(item)
+                    task.wait(0.5)
+                    
+                    while item.Parent == Character and Config.AutoGiftingEnabled do
+                        HRP.CFrame = targetHRP.CFrame * CFrame.new(0, 0, 3)
+                        for _, obj in pairs(target:GetDescendants()) do
+                            if obj:IsA("ProximityPrompt") then
+                                if fireproximityprompt then fireproximityprompt(obj, 0) else obj:InputHoldBegin(); task.wait(); obj:InputHoldEnd() end
+                            end
+                        end
+                        task.wait(0.1)
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-------------------------------------------------------------------------------------------------------------------------------------
+
+-------------------------------------------------------------------------------------------------------------------------------------
+local FloatEnabled = Config.FloatEnabled
+local FloatVelocity = nil
+
+TabPlayer:AddToggle("FloatStill", {
+    Title = "Float Still",
+    Default = Config.FloatEnabled
+}):OnChanged(function(v)
+    FloatEnabled = v
+    Config.FloatEnabled = v
+    SaveConfig()
+    local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if not hrp then return end
+    if v then
+        if FloatVelocity then FloatVelocity:Destroy() end
+        FloatVelocity = Instance.new("BodyVelocity", hrp)
+        FloatVelocity.Name = "FloatVelocity"
+        FloatVelocity.MaxForce = Vector3.new(0, math.huge, 0)
+        FloatVelocity.Velocity = Vector3.new(0, 0, 0)
+    elseif FloatVelocity then
+        FloatVelocity:Destroy()
+        FloatVelocity = nil
+    end
+end)
+
+_G.InfiniteJumpMisc = Config.InfiniteJumpMisc
+TabPlayer:AddToggle("InfinityJumpMisc", {
+    Title = "Infinity Jump",
+    Default = Config.InfiniteJumpMisc,
+    Callback = function(s)
+        _G.InfiniteJumpMisc = s
+        Config.InfiniteJumpMisc = s
+        SaveConfig()
+    end
+})
+
+UserInputService.JumpRequest:Connect(function()
+    if _G.InfiniteJumpMisc then
+        local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid")
+        if hum then
+            hum:ChangeState(Enum.HumanoidStateType.Jumping)
+        end
+    end
+end)
+
+local AutoNoclip = Config.AutoNoclip
+TabPlayer:AddToggle("AutoNoclip", {
+    Title = "Auto Noclip",
+    Default = Config.AutoNoclip
+}):OnChanged(function(v)
+    AutoNoclip = v
+    Config.AutoNoclip = v
+    SaveConfig()
+end)
+
+task.spawn(function()
+    while task.wait() do
+        if AutoNoclip and LocalPlayer.Character then
+            for _, p in pairs(LocalPlayer.Character:GetDescendants()) do
+                if p:IsA("BasePart") then
+                    p.CanCollide = false
+                end
+            end
+        end
+    end
+end)
+
+local Input = TabPlayer:AddInput("JobIdInput", {
+    Title = "Job ID",
+    Default = "",
+    Placeholder = "Enter Job ID...",
+    Numeric = false,
+    Finished = false,
+    Callback = function(Value)
+    end
+})
+
+TabPlayer:AddButton({
+    Title = "Teleport To Job ID",
+    Callback = function()
+        local JobId = tostring(Input.Value or "")
+        JobId = JobId:gsub("^%s+", ""):gsub("%s+$", "")
+
+        if JobId == "" then
+            return
+        end
+
+        local Success, Error = pcall(function()
+            TeleportService:TeleportToPlaceInstance(
+                game.PlaceId,
+                JobId,
+                Players.LocalPlayer
+            )
+        end)
+
+        if not Success then
+            warn("Teleport Failed:", Error)
+        end
+    end
+})
+
+-------------------------------------------------------------------------------------------------------------------------------------
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "ToggleButtonGui"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+local success, result = pcall(function()
+    ScreenGui.Parent = game:GetService("CoreGui")
+end)
+if not success then
+    ScreenGui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+end
+
+local ToggleButton = Instance.new("ImageButton")
+ToggleButton.Name = "ToggleButton"
+ToggleButton.Size = UDim2.new(0, 64, 0, 64)
+ToggleButton.Position = UDim2.new(0, 507, 0, 234)
+ToggleButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+ToggleButton.BorderSizePixel = 0
+ToggleButton.Image = "rbxassetid://130000599184953" -- ✅ ใส่รูปที่คุณให้มา
+ToggleButton.ScaleType = Enum.ScaleType.Fit
+ToggleButton.BackgroundTransparency = 0.1
+ToggleButton.Parent = ScreenGui
+
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 12)
+UICorner.Parent = ToggleButton
+
+local UIStroke = Instance.new("UIStroke")
+UIStroke.Color = Color3.fromRGB(100, 100, 100)
+UIStroke.Thickness = 2
+UIStroke.Parent = ToggleButton
+
+local isVisible = true
+
+ToggleButton.MouseButton1Click:Connect(function()
+	isVisible = not isVisible
+
+	if isVisible then
+		Window:Minimize(false)
+	else
+		Window:Minimize(true)
+	end
+
+	local TweenService = game:GetService("TweenService")
+	local tweenInfo = TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	local shrink = TweenService:Create(ToggleButton, tweenInfo, {Size = UDim2.new(0, 56, 0, 56)})
+	local expand = TweenService:Create(ToggleButton, tweenInfo, {Size = UDim2.new(0, 64, 0, 64)})
+
+	shrink:Play()
+	shrink.Completed:Connect(function()
+		expand:Play()
+	end)
+end)
+
+local UserInputService = game:GetService("UserInputService")
+local dragging, dragInput, dragStart, startPos
+
+local function update(input)
+	local delta = input.Position - dragStart
+	ToggleButton.Position = UDim2.new(
+		startPos.X.Scale,
+		startPos.X.Offset + delta.X,
+		startPos.Y.Scale,
+		startPos.Y.Offset + delta.Y
+	)
+end
+
+ToggleButton.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = ToggleButton.Position
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+ToggleButton.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+		dragInput = input
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if input == dragInput and dragging then
+		update(input)
+	end
+end)
+
+ToggleButton.MouseEnter:Connect(function()
+	local TweenService = game:GetService("TweenService")
+	TweenService:Create(ToggleButton, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(60, 60, 60)}):Play()
+	TweenService:Create(UIStroke, TweenInfo.new(0.2), {Color = Color3.fromRGB(150, 150, 150)}):Play()
+end)
+
+ToggleButton.MouseLeave:Connect(function()
+	local TweenService = game:GetService("TweenService")
+	TweenService:Create(ToggleButton, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(40, 40, 40)}):Play()
+	TweenService:Create(UIStroke, TweenInfo.new(0.2), {Color = Color3.fromRGB(100, 100, 100)}):Play()
+end)
+-------------------------------------------------------------------------------------------------------------------------------------
+SaveManager:LoadAutoloadConfig()
+SaveManager:SetLibrary(Fluent)
+InterfaceManager:SetLibrary(Fluent)
+SaveManager:IgnoreThemeSettings()
+SaveManager:SetIgnoreIndexes({})
+InterfaceManager:SetFolder("FluentScriptHub")
+SaveManager:SetFolder("FluentScriptHub/specific-game")
+InterfaceManager:BuildInterfaceSection(Setting)
+SaveManager:BuildConfigSection(Setting)
+Window:SelectTab(1)
+-------------------------------------------------------------------------------------------------------------------------------------
